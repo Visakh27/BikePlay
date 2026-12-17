@@ -2,8 +2,6 @@
 
 **BikePlay** turns any Android smartphone or tablet into a wireless **CarPlay-style head unit** for both **cars** and **motorcycles**. Connect your primary Android phone via **Bluetooth** and **on-demand Wi-Fi Direct** to access navigation, calls, music, messages, and voice control on a clean, glanceable, glove-friendly, battery-efficient cockpit display.
 
-> **Project Status:** Architecture & Plan Finalized (`PLAN.md`) — Ready for Phase 1 Development
-
 ---
 
 ## Key Features
@@ -97,17 +95,3 @@ BikePlay/
 ```
 
 ---
-
-## Development Roadmap
-
-- [ ] **Phase 1:** Project setup, multi-module architecture & CarPlay-style Cockpit UI shell
-- [ ] **Phase 2:** Bluetooth + Wi-Fi Direct pairing, auto-reconnect & Companion sync
-- [ ] **Phase 3:** Dual-mode Maps & Navigation (Car, Motorcycle & Bicycle profiles + GPX)
-- [ ] **Phase 4:** Phone calls, Media player, TTS Messages & Voice Assistant integration
-- [ ] **Phase 5:** Real-world car/helmet intercom testing, offline hardening & release builds
-
----
-
-## Next Steps
-
-All architectural decisions are locked in [PLAN.md](./PLAN.md). Ready to begin **Phase 1: Project Setup & Cockpit UI Shell** upon confirmation.
