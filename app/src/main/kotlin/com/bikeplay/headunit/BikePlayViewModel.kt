@@ -37,55 +37,21 @@ class BikePlayViewModel(application: Application) : AndroidViewModel(application
 
     private val _navigationState = MutableStateFlow(
         NavigationState(
-            activeMode = NavigationMode.MOTORCYCLE,
-            destinationQuery = "Nandi Hills Scenic Point",
-            currentSpeedKmh = 48
+            activeMode = NavigationMode.MOTORCYCLE
         )
     )
     val navigationState: StateFlow<NavigationState> = _navigationState.asStateFlow()
 
-    private val _mediaState = MutableStateFlow(
-        MediaState(
-            title = "Open Road FM",
-            artist = "Connect Companion Phone",
-            sourceApp = "Spotify",
-            isPlaying = false,
-            positionSeconds = 64,
-            durationSeconds = 210
-        )
-    )
+    private val _mediaState = MutableStateFlow(MediaState())
     val mediaState: StateFlow<MediaState> = _mediaState.asStateFlow()
 
     private val _callState = MutableStateFlow(CallState())
     val callState: StateFlow<CallState> = _callState.asStateFlow()
 
-    private val _contacts = MutableStateFlow(
-        listOf(
-            ContactEntry("1", "Alex (Riding Buddy)", "+1 555 0101", isFavorite = true),
-            ContactEntry("2", "Home", "+1 555 0102", isFavorite = true),
-            ContactEntry("3", "Roadside Assist", "+1 800 555 0199", isFavorite = false)
-        )
-    )
+    private val _contacts = MutableStateFlow<List<ContactEntry>>(emptyList())
     val contacts: StateFlow<List<ContactEntry>> = _contacts.asStateFlow()
 
-    private val _messages = MutableStateFlow(
-        listOf(
-            MessageNotification(
-                id = "m1",
-                sender = "Alex",
-                appName = "WhatsApp",
-                body = "Meet at the ridge viewpoint in 20 mins?",
-                timestampLabel = "2m ago"
-            ),
-            MessageNotification(
-                id = "m2",
-                sender = "Home",
-                appName = "SMS",
-                body = "Ride safe! Let me know once you reach.",
-                timestampLabel = "15m ago"
-            )
-        )
-    )
+    private val _messages = MutableStateFlow<List<MessageNotification>>(emptyList())
     val messages: StateFlow<List<MessageNotification>> = _messages.asStateFlow()
 
     init {
@@ -134,6 +100,9 @@ class BikePlayViewModel(application: Application) : AndroidViewModel(application
                                 )
                             ) + list
                         }
+                    }
+                    is BikePlayPacket.ContactsSync -> {
+                        _contacts.value = packet.contacts
                     }
                     else -> Unit
                 }

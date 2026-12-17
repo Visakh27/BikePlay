@@ -71,4 +71,9 @@ sealed interface BikePlayPacket {
     data class WifiDirectUpgradeRequest(
         val reason: String
     ) : BikePlayPacket
+
+    @Serializable
+    data class ContactsSync(
+        val contacts: List<ContactEntry>
+    ) : BikePlayPacket
 }

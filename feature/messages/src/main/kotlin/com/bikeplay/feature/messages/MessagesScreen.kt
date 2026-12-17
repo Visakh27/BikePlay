@@ -4,6 +4,8 @@ import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +39,7 @@ import com.bikeplay.core.model.MessageNotification
 import com.bikeplay.core.ui.theme.BikePlayColors
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MessagesScreen(
     messages: List<MessageNotification>,
@@ -72,7 +75,14 @@ fun MessagesScreen(
     ) {
         Text("Messages & Notifications (Hands-Free TTS)", style = MaterialTheme.typography.titleLarge)
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (messages.isEmpty()) {
+            Text(
+                text = "No messages yet. Connect your Companion phone to receive notifications here.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = BikePlayColors.TextSecondary
+            )
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(messages, key = { it.id }) { msg ->
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -105,7 +115,10 @@ fun MessagesScreen(
 
                         Text(msg.body, style = MaterialTheme.typography.bodyLarge)
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             listOf("On my bike, call you soon", "Driving, almost there").forEach { preset ->
                                 OutlinedButton(
                                     onClick = { onQuickReply(msg, preset) },
@@ -118,6 +131,7 @@ fun MessagesScreen(
                     }
                 }
             }
+        }
         }
     }
 }

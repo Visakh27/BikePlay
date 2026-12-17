@@ -6,12 +6,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,10 +58,12 @@ fun MediaScreen(
         horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Album Art Placeholder
+        // Album Art Placeholder (scales with screen height)
         Box(
             modifier = Modifier
-                .size(220.dp)
+                .fillMaxHeight(0.75f)
+                .sizeIn(maxWidth = 220.dp, maxHeight = 220.dp)
+                .aspectRatio(1f)
                 .clip(RoundedCornerShape(28.dp))
                 .background(BikePlayColors.SurfaceElevated),
             contentAlignment = Alignment.Center
@@ -65,14 +72,16 @@ fun MediaScreen(
                 imageVector = Icons.Rounded.Album,
                 contentDescription = null,
                 tint = BikePlayColors.CarBlue,
-                modifier = Modifier.size(110.dp)
+                modifier = Modifier.size(88.dp)
             )
         }
 
         // Now Playing Controls
         Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
@@ -86,8 +95,8 @@ fun MediaScreen(
                 )
             }
 
-            Text(mediaState.title, style = MaterialTheme.typography.headlineMedium)
-            Text(mediaState.artist, style = MaterialTheme.typography.titleMedium, color = BikePlayColors.TextSecondary)
+            Text(mediaState.title, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(mediaState.artist, style = MaterialTheme.typography.titleMedium, color = BikePlayColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
 
             val progress = if (mediaState.durationSeconds > 0) {
                 mediaState.positionSeconds.toFloat() / mediaState.durationSeconds.toFloat()

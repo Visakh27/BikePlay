@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -15,7 +17,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.DirectionsCar
@@ -41,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -56,6 +62,7 @@ import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MapsScreen(
     navigationState: NavigationState,
@@ -92,139 +99,147 @@ fun MapsScreen(
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Left Panel: Dual-Mode Search, Car vs. Motorcycle Comparison & Rider Options
+        // Left Panel: Scrollable controls + pinned Start/End button so nothing clips on compact landscape heights
         Column(
             modifier = Modifier
-                .weight(0.42f)
+                .weight(0.44f)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(20.dp))
                 .background(BikePlayColors.SurfaceDark)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("Dual-Mode Maps", style = MaterialTheme.typography.titleLarge)
-                Surface(
-                    onClick = onToggleProvider,
-                    shape = RoundedCornerShape(12.dp),
-                    color = BikePlayColors.SurfaceElevated
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Text("Dual-Mode Maps", style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Surface(
+                        onClick = onToggleProvider,
+                        shape = RoundedCornerShape(12.dp),
+                        color = BikePlayColors.SurfaceElevated
                     ) {
-                        Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = if (navigationState.activeProvider == MapEngineProvider.MAPLIBRE_OSRM) "MapLibre" else "Google Backup",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Rounded.Layers, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = if (navigationState.activeProvider == MapEngineProvider.MAPLIBRE_OSRM) "MapLibre" else "Google Backup",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
-            }
 
-            // Car <-> Motorcycle Switcher
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ModePillButton(
-                    title = "Car",
-                    icon = Icons.Rounded.DirectionsCar,
-                    selected = navigationState.activeMode == NavigationMode.CAR,
-                    accent = BikePlayColors.CarBlue,
-                    onClick = { onSelectMode(NavigationMode.CAR) },
-                    modifier = Modifier.weight(1f)
-                )
-                ModePillButton(
-                    title = "Motorcycle",
-                    icon = Icons.Rounded.TwoWheeler,
-                    selected = navigationState.activeMode == NavigationMode.MOTORCYCLE,
-                    accent = BikePlayColors.MotorcycleOrange,
-                    onClick = { onSelectMode(NavigationMode.MOTORCYCLE) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            // Destination Input
-            OutlinedTextField(
-                value = navigationState.destinationQuery,
-                onValueChange = onDestinationQueryChange,
-                placeholder = { Text("Search destination or GPX...") },
-                singleLine = true,
-                trailingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = "Search",
-                        modifier = Modifier.clickable(onClick = onSearchAndCompareRoutes)
-                    )
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Motorcycle Routing Toggles
-            if (navigationState.activeMode == NavigationMode.MOTORCYCLE) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = routeOptions.avoidHighways,
-                        onClick = onToggleAvoidHighways,
-                        label = { Text("Avoid Highways", fontSize = 12.sp) }
-                    )
-                    FilterChip(
-                        selected = routeOptions.preferScenicTwisties,
-                        onClick = onToggleTwisties,
-                        label = { Text("Scenic / Twisties", fontSize = 12.sp) }
-                    )
-                }
-            }
-
-            // Car vs Motorcycle Route Comparison
-            if (navigationState.carRoute != null || navigationState.motorcycleRoute != null) {
-                Text("Route Comparison", style = MaterialTheme.typography.labelMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RouteComparisonCard(
+                // Car <-> Motorcycle Switcher
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ModePillButton(
                         title = "Car",
-                        route = navigationState.carRoute,
+                        icon = Icons.Rounded.DirectionsCar,
                         selected = navigationState.activeMode == NavigationMode.CAR,
                         accent = BikePlayColors.CarBlue,
                         onClick = { onSelectMode(NavigationMode.CAR) },
                         modifier = Modifier.weight(1f)
                     )
-                    RouteComparisonCard(
+                    ModePillButton(
                         title = "Motorcycle",
-                        route = navigationState.motorcycleRoute,
+                        icon = Icons.Rounded.TwoWheeler,
                         selected = navigationState.activeMode == NavigationMode.MOTORCYCLE,
                         accent = BikePlayColors.MotorcycleOrange,
                         onClick = { onSelectMode(NavigationMode.MOTORCYCLE) },
                         modifier = Modifier.weight(1f)
                     )
                 }
-            }
 
-            Spacer(Modifier.weight(1f))
-
-            // Eco Power Budget Pill
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(BikePlayColors.EcoGreen.copy(alpha = 0.14f))
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-            ) {
-                Icon(Icons.Rounded.BatterySaver, contentDescription = null, tint = BikePlayColors.EcoGreen, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = "GPS ${powerBudget.gpsIntervalMs / 1000}s | Map ${powerBudget.mapMaxFps}fps",
-                    fontSize = 12.sp,
-                    color = BikePlayColors.EcoGreen,
-                    fontWeight = FontWeight.SemiBold
+                // Destination Input
+                OutlinedTextField(
+                    value = navigationState.destinationQuery,
+                    onValueChange = onDestinationQueryChange,
+                    placeholder = { Text("Search destination or GPX...", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    singleLine = true,
+                    trailingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Search,
+                            contentDescription = "Search",
+                            modifier = Modifier.clickable(onClick = onSearchAndCompareRoutes)
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
+
+                // Motorcycle Routing Toggles
+                if (navigationState.activeMode == NavigationMode.MOTORCYCLE) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = routeOptions.avoidHighways,
+                            onClick = onToggleAvoidHighways,
+                            label = { Text("Avoid Highways", fontSize = 12.sp) }
+                        )
+                        FilterChip(
+                            selected = routeOptions.preferScenicTwisties,
+                            onClick = onToggleTwisties,
+                            label = { Text("Scenic / Twisties", fontSize = 12.sp) }
+                        )
+                    }
+                }
+
+                // Car vs Motorcycle Route Comparison
+                if (navigationState.carRoute != null || navigationState.motorcycleRoute != null) {
+                    Text("Route Comparison", style = MaterialTheme.typography.labelMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RouteComparisonCard(
+                            title = "Car",
+                            route = navigationState.carRoute,
+                            selected = navigationState.activeMode == NavigationMode.CAR,
+                            accent = BikePlayColors.CarBlue,
+                            onClick = { onSelectMode(NavigationMode.CAR) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        RouteComparisonCard(
+                            title = "Motorcycle",
+                            route = navigationState.motorcycleRoute,
+                            selected = navigationState.activeMode == NavigationMode.MOTORCYCLE,
+                            accent = BikePlayColors.MotorcycleOrange,
+                            onClick = { onSelectMode(NavigationMode.MOTORCYCLE) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                // Eco Power Budget Pill
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(BikePlayColors.EcoGreen.copy(alpha = 0.14f))
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    Icon(Icons.Rounded.BatterySaver, contentDescription = null, tint = BikePlayColors.EcoGreen, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "GPS ${powerBudget.gpsIntervalMs / 1000}s | Map ${powerBudget.mapMaxFps}fps",
+                        fontSize = 12.sp,
+                        color = BikePlayColors.EcoGreen,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Button(
@@ -244,14 +259,16 @@ fun MapsScreen(
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
+                    .height(52.dp)
             ) {
                 Icon(Icons.Rounded.Navigation, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = if (navigationState.isNavigating) "End Navigation" else "Start ${navigationState.activeMode.displayName} Ride",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -259,7 +276,7 @@ fun MapsScreen(
         // Right Panel: Map Viewport + Turn-by-Turn Rider HUD
         Box(
             modifier = Modifier
-                .weight(0.58f)
+                .weight(0.56f)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(20.dp))
                 .background(BikePlayColors.SurfaceElevated)
@@ -296,10 +313,11 @@ fun MapsScreen(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(14.dp)
+                        .widthIn(max = 320.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(BikePlayColors.OledBlack.copy(alpha = 0.88f))
                         .border(1.dp, BikePlayColors.CarBlue.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
-                        .padding(14.dp),
+                        .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -310,12 +328,12 @@ fun MapsScreen(
                         } else {
                             BikePlayColors.CarBlue
                         },
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(32.dp)
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column {
-                        Text("${step.distanceMeters} m", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text(step.instruction, style = MaterialTheme.typography.bodyLarge)
+                        Text("${step.distanceMeters} m", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text(step.instruction, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

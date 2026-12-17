@@ -28,7 +28,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -66,7 +69,7 @@ class CompanionActivity : ComponentActivity() {
         requestCompanionPermissions()
 
         setContent {
-            var destination by remember { mutableStateOf("Nandi Hills") }
+            var destination by remember { mutableStateOf("") }
             var selectedMode by remember { mutableStateOf(NavigationMode.MOTORCYCLE) }
             val battery = remember { BatteryPowerMonitor.readSnapshot(this) }
 
@@ -75,6 +78,8 @@ class CompanionActivity : ComponentActivity() {
                     modifier = Modifier
                         .fillMaxSize()
                         .background(BikePlayColors.OledBlack)
+                        .safeDrawingPadding()
+                        .verticalScroll(rememberScrollState())
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -190,6 +195,15 @@ class CompanionActivity : ComponentActivity() {
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
             packetChar = gatt.getService(BikePlayBleConstants.SERVICE_UUID)
                 ?.getCharacteristic(BikePlayBleConstants.PACKET_CHAR_UUID)
+            val snap = BatteryPowerMonitor.readSnapshot(this@CompanionActivity)
+            sendPacket(
+                BikePlayPacket.HeartbeatTelemetry(
+                    batteryPercent = snap.percent,
+                    isCharging = snap.isCharging,
+                    signalBars = 4,
+                    deviceName = Build.MODEL ?: "Android Phone"
+                )
+            )
         }
     }
 

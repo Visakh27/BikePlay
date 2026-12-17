@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bikeplay.core.model.CockpitDestination
@@ -71,14 +72,20 @@ fun DashboardScreen(
                 .weight(0.55f)
                 .fillMaxHeight()
         ) {
-            Box(modifier = Modifier.fillMaxSize().padding(18.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Icon(
                                 imageVector = if (navigationState.activeMode == NavigationMode.MOTORCYCLE) {
                                     Icons.Rounded.TwoWheeler
@@ -91,12 +98,14 @@ fun DashboardScreen(
                                 } else {
                                     BikePlayColors.CarBlue
                                 },
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(26.dp)
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "${navigationState.activeMode.displayName} Navigation",
-                                style = MaterialTheme.typography.titleLarge
+                                style = MaterialTheme.typography.titleLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
@@ -106,7 +115,7 @@ fun DashboardScreen(
                             color = BikePlayColors.SurfaceElevated
                         ) {
                             Text(
-                                text = "Switch Mode",
+                                text = "Switch",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -114,11 +123,13 @@ fun DashboardScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(12.dp))
-
                     Text(
-                        text = navigationState.destinationName.ifBlank { navigationState.destinationQuery },
-                        style = MaterialTheme.typography.headlineMedium
+                        text = navigationState.destinationName.ifBlank {
+                            navigationState.destinationQuery.ifBlank { "No Active Destination" }
+                        },
+                        style = MaterialTheme.typography.headlineMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
 
                     val activeRoute = if (navigationState.activeMode == NavigationMode.MOTORCYCLE) {
@@ -132,30 +143,34 @@ fun DashboardScreen(
                         } else {
                             "Tap to open Dual-Mode Maps (MapLibre + Google Backup)"
                         },
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
                 Row(
-                    modifier = Modifier.align(Alignment.BottomStart),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Map, contentDescription = null, tint = BikePlayColors.CarBlue)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Open Full Map", color = BikePlayColors.CarBlue, fontWeight = FontWeight.Bold)
-                }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Map, contentDescription = null, tint = BikePlayColors.CarBlue)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Open Full Map", color = BikePlayColors.CarBlue, fontWeight = FontWeight.Bold)
+                    }
 
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(BikePlayColors.EcoGreen.copy(alpha = 0.16f))
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Rounded.BatterySaver, contentDescription = null, tint = BikePlayColors.EcoGreen, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(powerMode.displayName, fontSize = 11.sp, color = BikePlayColors.EcoGreen, fontWeight = FontWeight.Bold)
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(BikePlayColors.EcoGreen.copy(alpha = 0.16f))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.BatterySaver, contentDescription = null, tint = BikePlayColors.EcoGreen, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(powerMode.displayName, fontSize = 11.sp, color = BikePlayColors.EcoGreen, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }

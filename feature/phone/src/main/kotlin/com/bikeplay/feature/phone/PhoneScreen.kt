@@ -76,28 +76,36 @@ fun PhoneScreen(
         ) {
             Text("Contacts & Favorites", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(contacts, key = { it.id }) { contact ->
-                    Surface(
-                        onClick = { onDialNumber(contact.name, contact.phoneNumber) },
-                        shape = RoundedCornerShape(16.dp),
-                        color = BikePlayColors.SurfaceElevated,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+            if (contacts.isEmpty()) {
+                Text(
+                    text = "No contacts synced yet. Connect your Companion phone via Bluetooth to sync contacts.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = BikePlayColors.TextSecondary
+                )
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(contacts, key = { it.id }) { contact ->
+                        Surface(
+                            onClick = { onDialNumber(contact.name, contact.phoneNumber) },
+                            shape = RoundedCornerShape(16.dp),
+                            color = BikePlayColors.SurfaceElevated,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Person, contentDescription = null, tint = BikePlayColors.CarBlue)
-                                Spacer(Modifier.width(12.dp))
-                                Column {
-                                    Text(contact.name, style = MaterialTheme.typography.titleMedium)
-                                    Text(contact.phoneNumber, style = MaterialTheme.typography.labelMedium)
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Rounded.Person, contentDescription = null, tint = BikePlayColors.CarBlue)
+                                    Spacer(Modifier.width(12.dp))
+                                    Column {
+                                        Text(contact.name, style = MaterialTheme.typography.titleMedium)
+                                        Text(contact.phoneNumber, style = MaterialTheme.typography.labelMedium)
+                                    }
                                 }
+                                Icon(Icons.Rounded.Call, contentDescription = "Call", tint = BikePlayColors.EcoGreen)
                             }
-                            Icon(Icons.Rounded.Call, contentDescription = "Call", tint = BikePlayColors.EcoGreen)
                         }
                     }
                 }
@@ -181,9 +189,15 @@ fun PhoneScreen(
                     listOf("7", "8", "9"),
                     listOf("*", "0", "#")
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f).padding(vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     rows.forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             row.forEach { digit ->
                                 Surface(
                                     onClick = { dialInput += digit },
@@ -191,13 +205,13 @@ fun PhoneScreen(
                                     color = BikePlayColors.SurfaceElevated,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(52.dp)
+                                        .fillMaxHeight()
                                 ) {
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
                                     ) {
-                                        Text(digit, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                        Text(digit, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -216,7 +230,7 @@ fun PhoneScreen(
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(50.dp)
                 ) {
                     Icon(Icons.Rounded.Call, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
