@@ -1,0 +1,37 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Local configuration (SDK path, API keys)
+local.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+captures/
+.navigation/
+output.json
+
+# Kotlin / Java
+.kotlin/
+*.class
+hs_err_pid*
+
+# Native / C++
+.cxx/
+.externalNativeBuild/
+*.so
+
+# Android build artifacts
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
