@@ -95,17 +95,3 @@ BikePlay/
 ```
 
 ---
-
-## Development Roadmap
-
-- [ ] **Phase 1:** Project setup, multi-module architecture & CarPlay-style Cockpit UI shell
-- [ ] **Phase 2:** Bluetooth + Wi-Fi Direct pairing, auto-reconnect & Companion sync
-- [ ] **Phase 3:** Dual-mode Maps & Navigation (Car, Motorcycle & Bicycle profiles + GPX)
-- [ ] **Phase 4:** Phone calls, Media player, TTS Messages & Voice Assistant integration
-- [ ] **Phase 5:** Real-world car/helmet intercom testing, offline hardening & release builds
-
----
-
-## Next Steps
-
-All architectural decisions are locked in [PLAN.md](./PLAN.md). Ready to begin **Phase 1: Project Setup & Cockpit UI Shell** upon confirmation.
